@@ -1,0 +1,2709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>thepaperclub / Notion widgets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f5ef;
+      --paper: #fffdf8;
+      --ink: #27261f;
+      --muted: #666157;
+      --line: #dad5ca;
+      --accent-soft: #dbe5c4;
+      --accent-soft-ink: #30382b;
+      --lav: #e9dcef;
+      --button: #27261f;
+      --button-text: #fffdf8;
+      --cell-0: #ece8de;
+      --accent: #27261f;
+      --accent-contrast: #fffdf8;
+      --status-idle: #c1bbb0;
+      --status-active: #4a7c59;
+      --status-paused: #9a6b16;
+      --danger: #a4423b;
+      --shadow: 0 18px 50px rgba(36, 32, 24, 0.09);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1a1917;
+        --paper: #25231f;
+        --ink: #f4f0e8;
+        --muted: #bcb7ac;
+        --line: #48443c;
+        --accent-soft: #e9eddd;
+        --accent-soft-ink: #30382b;
+        --button: #f2efe4;
+        --button-text: #26251f;
+        --cell-0: #312e28;
+        --accent: #f2efe4;
+        --accent-contrast: #26251f;
+        --status-idle: #5d5850;
+        --status-active: #7ab088;
+        --status-paused: #d19a3e;
+        --danger: #d8645d;
+        --shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #1a1917;
+      --paper: #25231f;
+      --ink: #f4f0e8;
+      --muted: #bcb7ac;
+      --line: #48443c;
+      --accent-soft: #e9eddd;
+      --accent-soft-ink: #30382b;
+      --button: #f2efe4;
+      --button-text: #26251f;
+      --cell-0: #312e28;
+      --accent: #f2efe4;
+      --accent-contrast: #26251f;
+      --status-idle: #5d5850;
+      --status-active: #7ab088;
+      --status-paused: #d19a3e;
+      --danger: #d8645d;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.mode-embed {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      background: var(--w-page-bg, var(--bg));
+    }
+
+    body.mode-embed .hub-shell {
+      display: none;
+    }
+
+    body.mode-hub .embed-shell {
+      display: none;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    @media (max-width: 720px) {
+      .wrap {
+        padding: 0 18px;
+      }
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 76px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .wordmark {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 31px;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+      text-decoration: none;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .topnav a,
+    .topnav button {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .topnav a:hover,
+    .topnav button:hover {
+      color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .topnav {
+        display: none;
+      }
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .circle-btn:hover {
+      background: var(--paper);
+    }
+
+    .btn-pill {
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--button);
+      background: var(--button);
+      color: var(--button-text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-pill:hover {
+      opacity: 0.9;
+    }
+
+    .btn-pill.outline {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .btn-pill.outline:hover {
+      background: var(--paper);
+      opacity: 1;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 52px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hero h1 {
+      margin: 14px 0 16px;
+      font-size: clamp(46px, 6.2vw, 82px);
+      font-weight: 500;
+      line-height: 0.94;
+      letter-spacing: -0.05em;
+    }
+
+    .hero h1 em,
+    .catalog-head h2 em {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-copy {
+      max-width: 440px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0 0 26px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-preview-frame {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Catalog section */
+    .catalog {
+      padding: 58px 0 72px;
+    }
+
+    .catalog-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .catalog-head h2 {
+      margin: 10px 0 0;
+      font-size: clamp(38px, 4.8vw, 62px);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.045em;
+    }
+
+    .catalog-invite {
+      max-width: 310px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: var(--paper);
+    }
+
+    .chip.active {
+      background: var(--button);
+      border-color: var(--button);
+      color: var(--button-text);
+    }
+
+    .search-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input,
+    .select-input,
+    .text-input {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 0 12px;
+    }
+
+    .search-input::placeholder,
+    .text-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus,
+    .select-input:focus,
+    .text-input:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .count-line {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Borderless product grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      background: transparent;
+    }
+
+    .product-visual {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .product-visual:hover {
+      border-color: var(--muted);
+    }
+
+    .product-visual .mini-preview {
+      width: 100%;
+      transform: scale(0.84);
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-soft-ink);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      z-index: 2;
+    }
+
+    .card-info {
+      padding: 14px 2px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 12.8px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .card-bottom {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-meta {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Footer */
+    .hub-footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Customizer Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 19, 17, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 880px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 4px 0 0;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-stage {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      padding: 24px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+    }
+
+    .customizer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .swatch-btn.selected {
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink);
+    }
+
+    .color-input {
+      width: 26px;
+      height: 24px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .copy-box {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-url {
+      flex: 1;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      padding: 0 10px;
+      min-width: 0;
+    }
+
+    /* Widget Card Shared Styling (thepaperclub aesthetic) */
+    .embed-shell {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .w-card {
+      width: 100%;
+      max-width: 392px;
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 12px;
+      background: var(--w-paper, var(--paper));
+      color: var(--w-ink, var(--ink));
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .w-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .w-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-idle);
+      flex-shrink: 0;
+    }
+
+    .dot.active {
+      background: var(--status-active);
+    }
+
+    .dot.paused {
+      background: var(--status-paused);
+    }
+
+    .dot.accent {
+      background: var(--w-accent, var(--accent));
+    }
+
+    .w-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--w-muted, var(--muted));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .w-surface {
+      background: var(--w-bg, var(--bg));
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 8px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .timer-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .timer-value {
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-mode {
+      font-size: 11px;
+      color: var(--w-muted, var(--muted));
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--w-muted, var(--muted));
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--w-cell-0, var(--cell-0));
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--w-accent, var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s linear;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .preset-btn,
+    .pill-btn {
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 999px;
+      background: transparent;
+      color: var(--w-muted, var(--muted));
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .preset-btn {
+      height: 28px;
+    }
+
+    .pill-btn {
+      height: 24px;
+      padding: 0 9px;
+    }
+
+    .preset-btn.selected,
+    .pill-btn.selected {
+      background: var(--w-accent, var(--accent));
+      border-color: var(--w-accent, var(--accent));
+      color: var(--w-accent-contrast, var(--accent-contrast));
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .w-btn-primary {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--w-accent, var(--accent));
+      border-radius: 999px;
+      background: var(--w-accent, var(--accent));
+      color: var(--w-accent-contrast, var(--accent-contrast));
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .w-btn-secondary {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 999px;
+      background: transparent;
+      color: var(--w-ink, var(--ink));
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .w-input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 8px;
+      background: var(--w-bg, var(--bg));
+      color: var(--w-ink, var(--ink));
+      font-family: inherit;
+      font-size: 12px;
+      padding: 0 10px;
+    }
+
+    .w-input::placeholder {
+      color: var(--w-muted, var(--muted));
+    }
+
+    .w-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--w-line, var(--line));
+      padding-top: 9px;
+      font-size: 11px;
+      color: var(--w-muted, var(--muted));
+      font-variant-numeric: tabular-nums;
+      gap: 8px;
+    }
+
+    .w-ghost {
+      background: none;
+      border: none;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--w-muted, var(--muted));
+      cursor: pointer;
+    }
+
+    .w-ghost:hover {
+      background: var(--w-bg, var(--bg));
+      color: var(--w-ink, var(--ink));
+    }
+
+    .w-ghost.danger:hover {
+      color: var(--danger);
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--w-line, var(--line));
+      background: transparent;
+      color: var(--w-muted, var(--muted));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .icon-btn.is-muted {
+      opacity: 0.5;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat-box {
+      background: var(--w-bg, var(--bg));
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--w-ink, var(--ink));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--w-muted, var(--muted));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .heatmap-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px;
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 8px;
+      background: var(--w-bg, var(--bg));
+    }
+
+    .month-row {
+      display: grid;
+      grid-template-columns: 18px repeat(12, 1fr);
+      gap: 3px;
+      align-items: center;
+    }
+
+    .month-label {
+      font-size: 9.5px;
+      color: var(--w-muted, var(--muted));
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .grid-area {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 3px;
+    }
+
+    .weekday-col {
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 3px;
+      align-items: center;
+    }
+
+    .weekday-label {
+      font-size: 9px;
+      color: var(--w-muted, var(--muted));
+      line-height: 1;
+    }
+
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 3px;
+    }
+
+    .week-col {
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 3px;
+    }
+
+    .cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      background: var(--w-cell-0, var(--cell-0));
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .cell.is-today {
+      box-shadow: inset 0 0 0 1px var(--w-ink, var(--ink));
+    }
+
+    .cell.is-future {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--w-muted, var(--muted));
+      gap: 8px;
+    }
+
+    .legend-scale {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+    }
+
+    .bars-wrap {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 112px;
+      padding: 8px 6px 4px;
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 8px;
+      background: var(--w-bg, var(--bg));
+    }
+
+    .bar-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 24px;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      background: var(--w-cell-0, var(--cell-0));
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      background: var(--w-accent, var(--accent));
+      border-radius: 3px 3px 0 0;
+    }
+
+    .bar-day {
+      font-size: 10px;
+      color: var(--w-muted, var(--muted));
+    }
+
+    .bar-val {
+      font-size: 9px;
+      color: var(--w-muted, var(--muted));
+      font-variant-numeric: tabular-nums;
+      min-height: 11px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 120px;
+      overflow-y: auto;
+      border: 1px solid var(--w-line, var(--line));
+      border-radius: 8px;
+      background: var(--w-bg, var(--bg));
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-bottom: 1px solid var(--w-line, var(--line));
+      font-size: 12px;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="mode-hub">
+  <div class="hub-shell">
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="wordmark" href="#top">thepaperclub</a>
+        <nav class="topnav" aria-label="Primary">
+          <a href="#catalog" id="navAll">All widgets</a>
+          <button type="button" data-quick-cat="focus" id="navFocus">Focus</button>
+          <button type="button" data-quick-cat="tracking" id="navTracking">Tracking</button>
+          <button type="button" data-quick-cat="time" id="navTime">Time</button>
+        </nav>
+        <div class="topbar-actions">
+          <button class="circle-btn" id="pageThemeBtn" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+          </button>
+          <a class="btn-pill" href="#catalog" id="topCta">Explore widgets ↗</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <span class="kicker" id="heroKicker">NOTION WIDGETS / THE STUDENT DESK</span>
+            <h1 id="heroHeading">Make space for <em>focused study.</em></h1>
+            <p class="hero-copy" id="heroCopy">
+              Minimal, calm widgets built to match your Notion workspace. Customize colors and language, then copy a clean link to embed in seconds.
+            </p>
+            <div class="hero-ctas">
+              <a class="btn-pill" href="#catalog" id="heroPrimaryCta">Browse catalog ↗</a>
+              <button class="btn-pill outline" type="button" id="heroCustomizeCta">Open customizer</button>
+            </div>
+          </div>
+
+          <div class="hero-preview-frame" id="heroLivePreview"></div>
+        </div>
+      </section>
+
+      <section class="catalog" id="catalog">
+        <div class="wrap">
+          <div class="catalog-head">
+            <div>
+              <span class="kicker" id="catalogKicker">THE WIDGETS</span>
+              <h2 id="catalogHeading">Everyday <em>essentials.</em></h2>
+            </div>
+            <p class="catalog-invite" id="catalogInvite">
+              Every widget works locally in your browser with zero setup. Click any card to customize colors, language, and copy its Notion embed URL.
+            </p>
+          </div>
+
+          <div class="controls-bar">
+            <div class="filter-row" id="filterRow" role="tablist"></div>
+            <div class="search-group">
+              <input class="search-input" id="searchInput" type="search" placeholder="Search widgets" aria-label="Search widgets" />
+              <select class="select-input" id="hubLangSelect" aria-label="Language">
+                <option value="auto">Auto</option>
+                <option value="en">EN</option>
+                <option value="es">ES</option>
+                <option value="pt">PT</option>
+                <option value="fr">FR</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="count-line" id="countLine">4 widgets</div>
+          <div class="catalog-grid" id="catalogGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap hub-footer">
+      <span class="wordmark" style="font-size:24px;">thepaperclub</span>
+      <span id="footerNote">Local-first widgets designed for Notion /embed. No accounts or API keys required.</span>
+    </footer>
+  </div>
+
+  <!-- Customizer Modal -->
+  <div class="modal-backdrop hidden" id="customizerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="kicker" id="modalKicker">CUSTOMIZE WIDGET</span>
+          <h3 class="modal-title" id="modalTitle">Focus tracker</h3>
+        </div>
+        <button class="circle-btn" id="closeModalBtn" type="button" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="preview-stage" id="modalPreviewMount"></div>
+
+        <div class="customizer-col">
+          <div class="control-row">
+            <span class="control-label" id="lblAccent">Accent color</span>
+            <div class="swatch-row">
+              <button class="swatch-btn" type="button" data-accent="#27261f" style="background:#27261f" title="Ink"></button>
+              <button class="swatch-btn" type="button" data-accent="#4a7c59" style="background:#4a7c59" title="Sage"></button>
+              <button class="swatch-btn" type="button" data-accent="#6b7f96" style="background:#6b7f96" title="Slate"></button>
+              <button class="swatch-btn" type="button" data-accent="#b5654d" style="background:#b5654d" title="Terracotta"></button>
+              <button class="swatch-btn" type="button" data-accent="#866f93" style="background:#866f93" title="Lavender"></button>
+              <input class="color-input" id="accentPicker" type="color" value="#27261f" aria-label="Custom accent color" />
+            </div>
+          </div>
+
+          <div class="control-row">
+            <span class="control-label" id="lblBg">Card background</span>
+            <div class="swatch-row">
+              <button class="swatch-btn" type="button" data-bg="" style="background:linear-gradient(135deg,#fffdf8 50%,#25231f 50%)" title="Auto"></button>
+              <button class="swatch-btn" type="button" data-bg="#fffdf8" style="background:#fffdf8" title="Paper"></button>
+              <button class="swatch-btn" type="button" data-bg="#f7f5ef" style="background:#f7f5ef" title="Cream"></button>
+              <button class="swatch-btn" type="button" data-bg="#25231f" style="background:#25231f" title="Charcoal"></button>
+              <input class="color-input" id="bgPicker" type="color" value="#fffdf8" aria-label="Custom background color" />
+            </div>
+          </div>
+
+          <div class="control-row">
+            <span class="control-label" id="lblTheme">Theme</span>
+            <select class="select-input" id="modalThemeSelect" style="height:32px;">
+              <option value="auto">Auto</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+
+          <div class="control-row">
+            <span class="control-label" id="lblLang">Language</span>
+            <select class="select-input" id="modalLangSelect" style="height:32px;">
+              <option value="auto">Auto</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="pt">Português</option>
+              <option value="fr">Français</option>
+            </select>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <span class="control-label" id="lblBaseUrl">Hosted base URL (Vercel)</span>
+            <input class="text-input" id="baseUrlInput" type="url" placeholder="https://your-project.vercel.app/" />
+          </div>
+
+          <div class="copy-box">
+            <span class="kicker" id="lblEmbedUrl">NOTION EMBED URL</span>
+            <div class="copy-row">
+              <input class="copy-url" id="embedUrlOutput" type="text" readonly />
+              <button class="btn-pill" id="copyUrlBtn" type="button" style="height:38px;">Copy</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:11.5px;color:var(--muted);" id="lblModalHint">Paste inside Notion with /embed.</span>
+              <button class="w-ghost" id="resetStyleBtn" type="button" style="color:var(--muted);">Reset style</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standalone Embed Mount -->
+  <div class="embed-shell" id="embedMount"></div>
+
+  <script>
+    (function () {
+      const FOCUS_KEY = "student_desk_focus_local_v1";
+      const HEATMAP_KEY = "student_desk_study_heatmap_v1";
+      const SEMESTER_KEY = "student_desk_semester_v1";
+      const HUB_KEY = "thepaperclub_widgets_prefs_v1";
+      const syncChannel = typeof BroadcastChannel !== "undefined"
+        ? new BroadcastChannel("student_desk_sync_v1")
+        : null;
+
+      const I18N = {
+        en: {
+          navAll: "All widgets",
+          navFocus: "Focus",
+          navTracking: "Tracking",
+          navTime: "Time",
+          topCta: "Explore widgets ↗",
+          heroKicker: "NOTION WIDGETS / THE STUDENT DESK",
+          heroHeading: "Make space for <em>focused study.</em>",
+          heroCopy: "Minimal, calm widgets built to match your Notion workspace. Customize colors and language, then copy a clean link to embed in seconds.",
+          heroPrimaryCta: "Browse catalog ↗",
+          heroCustomizeCta: "Open customizer",
+          catalogKicker: "THE WIDGETS",
+          catalogHeading: "Everyday <em>essentials.</em>",
+          catalogInvite: "Every widget works locally in your browser with zero setup. Click any card to customize colors, language, and copy its Notion embed URL.",
+          searchPlaceholder: "Search widgets",
+          countSingular: "widget",
+          countPlural: "widgets",
+          footerNote: "Local-first widgets designed for Notion /embed. No accounts or API keys required.",
+          filters: { all: "All", focus: "Focus", tracking: "Tracking", time: "Time" },
+          modalKicker: "CUSTOMIZE WIDGET",
+          lblAccent: "Accent color",
+          lblBg: "Card background",
+          lblTheme: "Theme",
+          lblLang: "Language",
+          lblBaseUrl: "Hosted base URL (Vercel)",
+          lblEmbedUrl: "NOTION EMBED URL",
+          copy: "Copy",
+          copied: "Copied",
+          modalHint: "Paste inside Notion with /embed.",
+          resetStyle: "Reset style",
+          openAction: "Customize",
+          syncedBadge: "Synced",
+          freeBadge: "Local-first",
+          catalog: {
+            focus: { cat: "focus", catLabel: "FOCUS", badge: "Synced", name: "Focus tracker", desc: "Countdown and stopwatch timer with ambient noise. Auto-checks today in your study heatmap." },
+            heatmap: { cat: "tracking", catLabel: "TRACKING", badge: "Synced", name: "Study heatmap", desc: "12-week activity grid synced with Focus tracker and custom intensity colors." },
+            stats: { cat: "tracking", catLabel: "TRACKING", badge: "Synced", name: "Weekly stats", desc: "Minutes focused from Monday to Sunday calculated from your local Focus tracker log." },
+            semester: { cat: "time", catLabel: "TIME", badge: "Local-first", name: "Semester progress", desc: "Minimal progress bar with current week, percentage elapsed and days remaining." },
+          },
+          idle: "Idle",
+          active: "Active session",
+          paused: "Paused",
+          ready: "Ready to start",
+          countdown: "Countdown",
+          stopwatch: "Stopwatch",
+          remaining: "Remaining",
+          overtime: "Overtime",
+          goal: "min goal",
+          open: "Open session",
+          sessionPlaceholder: "Session title (e.g. Studio / Reading)",
+          free: "Free",
+          startFocus: "Start focus",
+          pause: "Pause",
+          resume: "Resume",
+          finishLog: "Finish & log",
+          discard: "Discard",
+          ambient: "Ambient sound",
+          off: "Off",
+          brown: "Brown",
+          pink: "Pink",
+          today: "Today",
+          sessionSingular: "session",
+          sessionPlural: "sessions",
+          history: "History",
+          hide: "Hide",
+          emptyHistory: "No completed sessions yet.",
+          streak: "Current streak",
+          activeDays: "Active days",
+          checked: "Checked",
+          pending: "Pending",
+          less: "Less",
+          more: "More",
+          syncedHint: "Auto-synced with Focus tracker",
+          noActivity: "No activity",
+          weeklyStats: "Weekly focus",
+          totalWeek: "This week",
+          dailyAvg: "Daily avg",
+          weekOf: "Week",
+          of: "of",
+          daysLeft: "days left",
+          edit: "Edit",
+          save: "Save",
+          labelField: "Term name",
+          weekdaysShort: ["M", "", "W", "", "F", "", ""],
+          weekLetters: ["M", "T", "W", "T", "F", "S", "S"],
+          daySuffix: "d",
+        },
+        es: {
+          navAll: "Todos",
+          navFocus: "Enfoque",
+          navTracking: "Seguimiento",
+          navTime: "Tiempo",
+          topCta: "Explorar widgets ↗",
+          heroKicker: "WIDGETS DE NOTION / THE STUDENT DESK",
+          heroHeading: "Un espacio para <em>estudiar con calma.</em>",
+          heroCopy: "Widgets minimalistas creados para integrarse en su escritorio de Notion. Personalice colores e idioma y copie el enlace listo para incrustar.",
+          heroPrimaryCta: "Ver catálogo ↗",
+          heroCustomizeCta: "Personalizar",
+          catalogKicker: "LOS WIDGETS",
+          catalogHeading: "Esenciales <em>del día a día.</em>",
+          catalogInvite: "Cada widget funciona localmente en el navegador sin configuraciones externas. Abra cualquier tarjeta para ajustar estilo y copiar su URL.",
+          searchPlaceholder: "Buscar widgets",
+          countSingular: "widget",
+          countPlural: "widgets",
+          footerNote: "Widgets locales pensados para Notion /embed. No requieren cuentas ni tokens.",
+          filters: { all: "Todos", focus: "Enfoque", tracking: "Seguimiento", time: "Tiempo" },
+          modalKicker: "PERSONALIZAR WIDGET",
+          lblAccent: "Color de acento",
+          lblBg: "Fondo de tarjeta",
+          lblTheme: "Tema",
+          lblLang: "Idioma",
+          lblBaseUrl: "URL base alojada (Vercel)",
+          lblEmbedUrl: "URL PARA NOTION (/EMBED)",
+          copy: "Copiar",
+          copied: "Copiado",
+          modalHint: "Pegue este enlace en Notion con /embed.",
+          resetStyle: "Restablecer",
+          openAction: "Personalizar",
+          syncedBadge: "Sincronizado",
+          freeBadge: "Local",
+          catalog: {
+            focus: { cat: "focus", catLabel: "ENFOQUE", badge: "Sincronizado", name: "Focus tracker", desc: "Temporizador y cronómetro con ruido ambiental. Marca hoy en su mapa de estudio." },
+            heatmap: { cat: "tracking", catLabel: "SEGUIMIENTO", badge: "Sincronizado", name: "Mapa de estudio", desc: "Cuadrícula de 12 semanas sincronizada con Focus tracker y colores personalizables." },
+            stats: { cat: "tracking", catLabel: "SEGUIMIENTO", badge: "Sincronizado", name: "Resumen semanal", desc: "Minutos enfocados de lunes a domingo leídos desde el registro local." },
+            semester: { cat: "time", catLabel: "TIEMPO", badge: "Local", name: "Progreso del semestre", desc: "Barra minimalista con semana actual, porcentaje avanzado y días restantes." },
+          },
+          idle: "En espera",
+          active: "Sesión activa",
+          paused: "En pausa",
+          ready: "Listo para iniciar",
+          countdown: "Cuenta regresiva",
+          stopwatch: "Cronómetro",
+          remaining: "Restante",
+          overtime: "Tiempo extra",
+          goal: "min meta",
+          open: "Sesión libre",
+          sessionPlaceholder: "Título (ej. Taller / Lectura)",
+          free: "Libre",
+          startFocus: "Iniciar enfoque",
+          pause: "Pausar",
+          resume: "Reanudar",
+          finishLog: "Finalizar",
+          discard: "Descartar",
+          ambient: "Sonido ambiental",
+          off: "No",
+          brown: "Marrón",
+          pink: "Rosa",
+          today: "Hoy",
+          sessionSingular: "sesión",
+          sessionPlural: "sesiones",
+          history: "Historial",
+          hide: "Ocultar",
+          emptyHistory: "Sin sesiones completadas.",
+          streak: "Racha actual",
+          activeDays: "Días activos",
+          checked: "Listo",
+          pending: "Pendiente",
+          less: "Menos",
+          more: "Más",
+          syncedHint: "Sincronizado con Focus tracker",
+          noActivity: "Sin actividad",
+          weeklyStats: "Enfoque semanal",
+          totalWeek: "Esta semana",
+          dailyAvg: "Promedio diario",
+          weekOf: "Semana",
+          of: "de",
+          daysLeft: "días restantes",
+          edit: "Editar",
+          save: "Guardar",
+          labelField: "Nombre del periodo",
+          weekdaysShort: ["L", "", "X", "", "V", "", ""],
+          weekLetters: ["L", "M", "X", "J", "V", "S", "D"],
+          daySuffix: "d",
+        },
+        pt: {
+          navAll: "Todos",
+          navFocus: "Foco",
+          navTracking: "Acompanhamento",
+          navTime: "Tempo",
+          topCta: "Explorar widgets ↗",
+          heroKicker: "WIDGETS NOTION / THE STUDENT DESK",
+          heroHeading: "Espaço para <em>estudar com calma.</em>",
+          heroCopy: "Widgets minimalistas criados para seu Notion. Personalize cores e idioma e copie o link pronto para incorporar.",
+          heroPrimaryCta: "Ver catálogo ↗",
+          heroCustomizeCta: "Personalizar",
+          catalogKicker: "OS WIDGETS",
+          catalogHeading: "Essenciais <em>do dia a dia.</em>",
+          catalogInvite: "Cada widget funciona localmente no navegador. Clique em um cartão para personalizar e copiar sua URL.",
+          searchPlaceholder: "Buscar widgets",
+          countSingular: "widget",
+          countPlural: "widgets",
+          footerNote: "Widgets locais feitos para Notion /embed. Sem contas nem chaves de API.",
+          filters: { all: "Todos", focus: "Foco", tracking: "Acompanhamento", time: "Tempo" },
+          modalKicker: "PERSONALIZAR WIDGET",
+          lblAccent: "Cor de destaque",
+          lblBg: "Fundo do cartão",
+          lblTheme: "Tema",
+          lblLang: "Idioma",
+          lblBaseUrl: "URL base hospedada (Vercel)",
+          lblEmbedUrl: "URL PARA NOTION (/EMBED)",
+          copy: "Copiar",
+          copied: "Copiado",
+          modalHint: "Cole no Notion com /embed.",
+          resetStyle: "Redefinir",
+          openAction: "Personalizar",
+          syncedBadge: "Sincronizado",
+          freeBadge: "Local",
+          catalog: {
+            focus: { cat: "focus", catLabel: "FOCO", badge: "Sincronizado", name: "Focus tracker", desc: "Temporizador e cronômetro com som ambiente integrado ao mapa de estudo." },
+            heatmap: { cat: "tracking", catLabel: "ACOMPANHAMENTO", badge: "Sincronizado", name: "Mapa de estudo", desc: "Grade de 12 semanas sincronizada com Focus tracker e cores editáveis." },
+            stats: { cat: "tracking", catLabel: "ACOMPANHAMENTO", badge: "Sincronizado", name: "Resumo semanal", desc: "Minutos focados de segunda a domingo." },
+            semester: { cat: "time", catLabel: "TEMPO", badge: "Local", name: "Progresso do semestre", desc: "Barra minimalista com semana atual e dias restantes." },
+          },
+          idle: "Aguardando",
+          active: "Sessão ativa",
+          paused: "Pausado",
+          ready: "Pronto para iniciar",
+          countdown: "Contagem",
+          stopwatch: "Cronômetro",
+          remaining: "Restante",
+          overtime: "Extra",
+          goal: "min meta",
+          open: "Livre",
+          sessionPlaceholder: "Título (ex. Leitura)",
+          free: "Livre",
+          startFocus: "Iniciar foco",
+          pause: "Pausar",
+          resume: "Retomar",
+          finishLog: "Concluir",
+          discard: "Descartar",
+          ambient: "Som ambiente",
+          off: "Não",
+          brown: "Marrom",
+          pink: "Rosa",
+          today: "Hoje",
+          sessionSingular: "sessão",
+          sessionPlural: "sessões",
+          history: "Histórico",
+          hide: "Ocultar",
+          emptyHistory: "Sem sessões concluídas.",
+          streak: "Sequência atual",
+          activeDays: "Dias ativos",
+          checked: "Feito",
+          pending: "Pendente",
+          less: "Menos",
+          more: "Mais",
+          syncedHint: "Sincronizado com Focus tracker",
+          noActivity: "Sem atividade",
+          weeklyStats: "Foco semanal",
+          totalWeek: "Esta semana",
+          dailyAvg: "Média diária",
+          weekOf: "Semana",
+          of: "de",
+          daysLeft: "dias restantes",
+          edit: "Editar",
+          save: "Salvar",
+          labelField: "Período",
+          weekdaysShort: ["S", "", "Q", "", "S", "", ""],
+          weekLetters: ["S", "T", "Q", "Q", "S", "S", "D"],
+          daySuffix: "d",
+        },
+        fr: {
+          navAll: "Tous",
+          navFocus: "Focus",
+          navTracking: "Suivi",
+          navTime: "Temps",
+          topCta: "Explorer ↗",
+          heroKicker: "WIDGETS NOTION / THE STUDENT DESK",
+          heroHeading: "Un espace pour <em>étudier sereinement.</em>",
+          heroCopy: "Des widgets minimalistes pensés pour Notion. Personnalisez les couleurs et la langue puis copiez le lien.",
+          heroPrimaryCta: "Voir le catalogue ↗",
+          heroCustomizeCta: "Personnaliser",
+          catalogKicker: "LES WIDGETS",
+          catalogHeading: "Essentiels <em>du quotidien.</em>",
+          catalogInvite: "Chaque widget fonctionne localement dans votre navigateur. Cliquez sur une carte pour personnaliser et copier son lien.",
+          searchPlaceholder: "Rechercher",
+          countSingular: "widget",
+          countPlural: "widgets",
+          footerNote: "Widgets locaux conçus pour Notion /embed. Sans compte ni clé API.",
+          filters: { all: "Tous", focus: "Focus", tracking: "Suivi", time: "Temps" },
+          modalKicker: "PERSONNALISER",
+          lblAccent: "Couleur d'accent",
+          lblBg: "Fond de carte",
+          lblTheme: "Thème",
+          lblLang: "Langue",
+          lblBaseUrl: "URL hébergée (Vercel)",
+          lblEmbedUrl: "URL NOTION (/EMBED)",
+          copy: "Copier",
+          copied: "Copié",
+          modalHint: "Collez dans Notion avec /embed.",
+          resetStyle: "Réinitialiser",
+          openAction: "Personnaliser",
+          syncedBadge: "Synchronisé",
+          freeBadge: "Local",
+          catalog: {
+            focus: { cat: "focus", catLabel: "FOCUS", badge: "Synchronisé", name: "Focus tracker", desc: "Minuteur et chronomètre avec bruit ambiant lié au suivi d'étude." },
+            heatmap: { cat: "tracking", catLabel: "SUIVI", badge: "Synchronisé", name: "Suivi d'étude", desc: "Grille de 12 semaines synchronisée avec Focus tracker." },
+            stats: { cat: "tracking", catLabel: "SUIVI", badge: "Synchronisé", name: "Bilan hebdo", desc: "Minutes de focus du lundi au dimanche." },
+            semester: { cat: "time", catLabel: "TEMPS", badge: "Local", name: "Progression du semestre", desc: "Barre minimaliste avec semaine actuelle et jours restants." },
+          },
+          idle: "En attente",
+          active: "Session active",
+          paused: "En pause",
+          ready: "Prêt à démarrer",
+          countdown: "Minuteur",
+          stopwatch: "Chronomètre",
+          remaining: "Restant",
+          overtime: "Supplément",
+          goal: "min objectif",
+          open: "Libre",
+          sessionPlaceholder: "Titre (ex. Lecture)",
+          free: "Libre",
+          startFocus: "Démarrer",
+          pause: "Pause",
+          resume: "Reprendre",
+          finishLog: "Terminer",
+          discard: "Supprimer",
+          ambient: "Bruit ambiant",
+          off: "Non",
+          brown: "Brun",
+          pink: "Rose",
+          today: "Aujourd'hui",
+          sessionSingular: "session",
+          sessionPlural: "sessions",
+          history: "Historique",
+          hide: "Masquer",
+          emptyHistory: "Aucune session terminée.",
+          streak: "Série actuelle",
+          activeDays: "Jours actifs",
+          checked: "Validé",
+          pending: "En attente",
+          less: "Moins",
+          more: "Plus",
+          syncedHint: "Synchronisé avec Focus tracker",
+          noActivity: "Aucune activité",
+          weeklyStats: "Focus hebdomadaire",
+          totalWeek: "Cette semaine",
+          dailyAvg: "Moyenne",
+          weekOf: "Semaine",
+          of: "sur",
+          daysLeft: "jours restants",
+          edit: "Modifier",
+          save: "Enregistrer",
+          labelField: "Période",
+          weekdaysShort: ["L", "", "M", "", "V", "", ""],
+          weekLetters: ["L", "M", "M", "J", "V", "S", "D"],
+          daySuffix: "j",
+        },
+      };
+
+      const WIDGET_IDS = ["focus", "heatmap", "stats", "semester"];
+      const params = new URLSearchParams(window.location.search);
+      const embedParam = (params.get("embed") || "").toLowerCase();
+      const isEmbedMode = WIDGET_IDS.includes(embedParam);
+
+      function isValidHex(val) {
+        return typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim());
+      }
+
+      function normalizeHex(raw) {
+        if (!raw) return "";
+        const c = raw.startsWith("#") ? raw : `#${raw}`;
+        return isValidHex(c) ? c.toLowerCase() : "";
+      }
+
+      function readJson(key, fallback = {}) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function writeJson(key, data) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(data));
+        } catch (_) {}
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16),
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        const cl = (v) => Math.max(0, Math.min(255, Math.round(v)));
+        return `#${[cl(r), cl(g), cl(b)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+      }
+
+      function mixHex(a, b, ratio) {
+        const c1 = hexToRgb(a);
+        const c2 = hexToRgb(b);
+        return rgbToHex(
+          c1.r + (c2.r - c1.r) * ratio,
+          c1.g + (c2.g - c1.g) * ratio,
+          c1.b + (c2.b - c1.b) * ratio
+        );
+      }
+
+      function isColorDark(hex) {
+        const { r, g, b } = hexToRgb(hex);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5;
+      }
+
+      function localDateKey(d = new Date()) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function formatClock(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const secs = s % 60;
+        if (hrs > 0) {
+          return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function formatMinutes(minutes) {
+        if (!minutes || minutes <= 0) return "0m";
+        if (minutes < 60) return `${minutes}m`;
+        const h = Math.floor(minutes / 60);
+        const m = minutes % 60;
+        return m ? `${h}h ${m}m` : `${h}h`;
+      }
+
+      const savedHub = readJson(HUB_KEY, {});
+      const state = {
+        activeFilter: "all",
+        searchQuery: "",
+        modalWidget: WIDGET_IDS.includes(savedHub.modalWidget) ? savedHub.modalWidget : "focus",
+        accent: normalizeHex(params.get("accent")) || (isValidHex(savedHub.accent) ? savedHub.accent : ""),
+        customBg: normalizeHex(params.get("bg")) || (isValidHex(savedHub.customBg) ? savedHub.customBg : ""),
+        theme: ["auto", "light", "dark"].includes((params.get("theme") || "").toLowerCase())
+          ? params.get("theme").toLowerCase()
+          : (["auto", "light", "dark"].includes(savedHub.theme) ? savedHub.theme : "dark"),
+        langPref: I18N[(params.get("lang") || "").toLowerCase()]
+          ? params.get("lang").toLowerCase()
+          : (savedHub.langPref === "auto" || I18N[savedHub.langPref] ? savedHub.langPref : "auto"),
+        baseUrl: typeof savedHub.baseUrl === "string" && savedHub.baseUrl.trim()
+          ? savedHub.baseUrl.trim()
+          : (window.location.protocol.startsWith("http") ? `${window.location.origin}${window.location.pathname}` : "https://your-project.vercel.app/"),
+      };
+
+      function getLocaleCode() {
+        if (state.langPref !== "auto" && I18N[state.langPref]) return state.langPref;
+        const browser = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
+        const code = browser.slice(0, 2);
+        return I18N[code] ? code : "en";
+      }
+
+      function t() {
+        return I18N[getLocaleCode()] || I18N.en;
+      }
+
+      function isDarkMode() {
+        if (state.theme === "dark") return true;
+        if (state.theme === "light") return false;
+        return Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      }
+
+      function applyPageTheme() {
+        if (state.theme === "auto") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", state.theme);
+      }
+
+      function applyWidgetTokens(card) {
+        const dark = state.customBg ? isColorDark(state.customBg) : isDarkMode();
+        const paper = state.customBg || (dark ? "#25231f" : "#fffdf8");
+        const bg = dark ? mixHex(paper, "#000000", 0.28) : mixHex(paper, "#e9e3d5", 0.35);
+        const line = dark ? mixHex(paper, "#ffffff", 0.16) : mixHex(paper, "#27261f", 0.16);
+        const ink = dark ? "#f4f0e8" : "#27261f";
+        const muted = dark ? "#bcb7ac" : "#666157";
+        const cell0 = dark ? mixHex(bg, "#ffffff", 0.09) : mixHex(bg, "#27261f", 0.08);
+        const accent = state.accent || (dark ? "#f2efe4" : "#27261f");
+        const accentContrast = isColorDark(accent) ? "#fffdf8" : "#26251f";
+
+        card.style.setProperty("--w-paper", paper);
+        card.style.setProperty("--w-bg", bg);
+        card.style.setProperty("--w-line", line);
+        card.style.setProperty("--w-ink", ink);
+        card.style.setProperty("--w-muted", muted);
+        card.style.setProperty("--w-cell-0", cell0);
+        card.style.setProperty("--w-accent", accent);
+        card.style.setProperty("--w-accent-contrast", accentContrast);
+        card.style.setProperty("--w-cell-1", mixHex(cell0, accent, 0.28));
+        card.style.setProperty("--w-cell-2", mixHex(cell0, accent, 0.52));
+        card.style.setProperty("--w-cell-3", mixHex(cell0, accent, 0.76));
+        card.style.setProperty("--w-cell-4", accent);
+
+        if (isEmbedMode) {
+          document.documentElement.style.setProperty("--w-page-bg", paper);
+        }
+      }
+
+      function savePrefs() {
+        writeJson(HUB_KEY, state);
+      }
+
+      function recordHeatmapCheckIn(dateKey) {
+        const data = readJson(HEATMAP_KEY, {});
+        if (!data.checks || typeof data.checks !== "object") data.checks = {};
+        data.checks[dateKey] = (Number(data.checks[dateKey]) || 0) + 1;
+        data.lastFocusAt = new Date().toISOString();
+        writeJson(HEATMAP_KEY, data);
+        notifySync();
+      }
+
+      function notifySync() {
+        try {
+          if (syncChannel) syncChannel.postMessage({ type: "sync-update" });
+        } catch (_) {}
+      }
+
+      let noiseCtx = null;
+      let noiseSource = null;
+      let noiseGain = null;
+      let activeNoiseType = "off";
+      let modalTimer = null;
+      let embedTimer = null;
+
+      function stopNoise() {
+        try {
+          if (noiseSource) { noiseSource.stop(); noiseSource.disconnect(); noiseSource = null; }
+          if (noiseGain) { noiseGain.disconnect(); noiseGain = null; }
+        } catch (_) {}
+      }
+
+      function startNoise(type) {
+        stopNoise();
+        activeNoiseType = type;
+        if (type === "off") return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!noiseCtx) noiseCtx = new AudioCtx();
+          if (noiseCtx.state === "suspended") noiseCtx.resume();
+          const size = 2 * noiseCtx.sampleRate;
+          const buffer = noiseCtx.createBuffer(1, size, noiseCtx.sampleRate);
+          const out = buffer.getChannelData(0);
+          if (type === "brown") {
+            let last = 0;
+            for (let i = 0; i < size; i++) {
+              const w = Math.random() * 2 - 1;
+              out[i] = (last + 0.02 * w) / 1.02;
+              last = out[i];
+              out[i] *= 2.4;
+            }
+          } else {
+            let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+            for (let i = 0; i < size; i++) {
+              const w = Math.random() * 2 - 1;
+              b0 = 0.99886 * b0 + w * 0.0555179;
+              b1 = 0.99332 * b1 + w * 0.0750759;
+              b2 = 0.96900 * b2 + w * 0.1538520;
+              b3 = 0.86650 * b3 + w * 0.3104856;
+              b4 = 0.55000 * b4 + w * 0.5329522;
+              b5 = -0.7616 * b5 - w * 0.0168980;
+              out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.09;
+              b6 = w * 0.115926;
+            }
+          }
+          noiseSource = noiseCtx.createBufferSource();
+          noiseSource.buffer = buffer;
+          noiseSource.loop = true;
+          noiseGain = noiseCtx.createGain();
+          noiseGain.gain.value = 0.15;
+          noiseSource.connect(noiseGain);
+          noiseGain.connect(noiseCtx.destination);
+          noiseSource.start(0);
+        } catch (_) {}
+      }
+
+      function playChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(528, ctx.currentTime);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.95);
+        } catch (_) {}
+      }
+
+      function createFocusCard(onRerender, interactive, timerSlot) {
+        const dict = t();
+        const saved = readJson(FOCUS_KEY, {});
+        const fState = {
+          active: saved.active || null,
+          sessions: Array.isArray(saved.sessions) ? saved.sessions : [],
+          selectedMinutes: Number.isFinite(saved.selectedMinutes) ? saved.selectedMinutes : 25,
+          soundEnabled: saved.soundEnabled !== false,
+          historyOpen: interactive ? Boolean(saved.historyOpen) : false,
+        };
+        let chimePlayed = null;
+
+        function persist() {
+          writeJson(FOCUS_KEY, fState);
+          notifySync();
+        }
+
+        function elapsedSec() {
+          if (!fState.active) return 0;
+          const acc = Number(fState.active.accumulatedMs) || 0;
+          if (fState.active.paused || !fState.active.lastResumeMs) return acc / 1000;
+          return Math.max(0, (acc + (Date.now() - fState.active.lastResumeMs)) / 1000);
+        }
+
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const todaySessions = fState.sessions.filter((s) => Date.parse(s.endTime) >= todayStart.getTime());
+        const todayMin = todaySessions.reduce((a, b) => a + (Number(b.durationMinutes) || 0), 0);
+        const sWord = todaySessions.length === 1 ? dict.sessionSingular : dict.sessionPlural;
+
+        const card = document.createElement("div");
+        card.className = "w-card";
+        applyWidgetTokens(card);
+
+        card.innerHTML = `
+          <div class="w-header">
+            <div class="w-title-group">
+              <span class="dot ${fState.active ? (fState.active.paused ? "paused" : "active") : ""}"></span>
+              <span class="w-label">${fState.active ? (fState.active.paused ? dict.paused : dict.active) : dict.idle}</span>
+            </div>
+            <button class="icon-btn ${fState.soundEnabled ? "" : "is-muted"}" type="button" data-action="sound" title="Sound">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            </button>
+          </div>
+          <div class="w-surface">
+            <div class="timer-top">
+              <div class="timer-value" data-role="clock">${fState.selectedMinutes > 0 ? formatClock(fState.selectedMinutes * 60) : "00:00"}</div>
+              <span class="timer-mode" data-role="mode">${fState.selectedMinutes > 0 ? dict.countdown : dict.stopwatch}</span>
+            </div>
+            <div class="timer-meta">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fState.active ? fState.active.name : dict.ready}</span>
+              <span>${(fState.active ? fState.active.estimatedMinutes : fState.selectedMinutes) > 0 ? `${fState.active ? fState.active.estimatedMinutes : fState.selectedMinutes} ${dict.goal}` : dict.open}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" data-role="progress"></div></div>
+          </div>
+          ${fState.active ? `
+            <div class="btn-row">
+              <button class="w-btn-secondary" type="button" data-action="pause">${fState.active.paused ? dict.resume : dict.pause}</button>
+              <button class="w-btn-primary" type="button" data-action="finish">${dict.finishLog}</button>
+            </div>
+            ${interactive ? `<div style="display:flex;justify-content:flex-end;"><button class="w-ghost danger" type="button" data-action="discard">${dict.discard}</button></div>` : ""}
+          ` : `
+            ${interactive ? `<input class="w-input" type="text" data-role="name" maxlength="120" placeholder="${dict.sessionPlaceholder}" />` : ""}
+            <div class="preset-row">
+              ${[25, 50, 90, 0].map((m) => `<button class="preset-btn ${fState.selectedMinutes === m ? "selected" : ""}" type="button" data-min="${m}">${m === 0 ? dict.free : `${m}m`}</button>`).join("")}
+            </div>
+            <button class="w-btn-primary" type="button" data-action="start">${dict.startFocus}</button>
+          `}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:11px;color:var(--w-muted);">${dict.ambient}</span>
+            <div style="display:flex;gap:4px;">
+              ${["off", "brown", "pink"].map((n) => `<button class="pill-btn ${activeNoiseType === n ? "selected" : ""}" type="button" data-noise="${n}">${dict[n]}</button>`).join("")}
+            </div>
+          </div>
+          <div class="w-footer">
+            <span>${dict.today}: ${formatMinutes(todayMin)} / ${todaySessions.length} ${sWord}</span>
+            ${interactive ? `<button class="w-ghost" type="button" data-action="history">${fState.historyOpen ? dict.hide : dict.history}</button>` : ""}
+          </div>
+          ${fState.historyOpen ? `
+            <div class="history-list">
+              ${fState.sessions.length === 0 ? `<div style="padding:10px;text-align:center;font-size:11px;color:var(--w-muted);">${dict.emptyHistory}</div>` :
+                fState.sessions.slice(0, 10).map((s) => `<div class="history-item"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.name}</span><span style="font-size:11px;color:var(--w-muted);font-variant-numeric:tabular-nums;">${formatMinutes(s.durationMinutes)}</span></div>`).join("")}
+            </div>
+          ` : ""}
+        `;
+
+        if (!interactive) return card;
+
+        const clockEl = card.querySelector('[data-role="clock"]');
+        const modeEl = card.querySelector('[data-role="mode"]');
+        const progressEl = card.querySelector('[data-role="progress"]');
+
+        function tick() {
+          if (!fState.active) return;
+          const sec = elapsedSec();
+          const est = Number(fState.active.estimatedMinutes) || 0;
+          if (est > 0) {
+            const goal = est * 60;
+            clockEl.textContent = sec <= goal ? formatClock(goal - sec) : `+${formatClock(sec - goal)}`;
+            modeEl.textContent = sec <= goal ? dict.remaining : dict.overtime;
+            progressEl.style.width = `${Math.min(100, (sec / goal) * 100).toFixed(1)}%`;
+            if (sec >= goal && !fState.active.paused && fState.soundEnabled && chimePlayed !== fState.active.id) {
+              chimePlayed = fState.active.id;
+              playChime();
+            }
+          } else {
+            clockEl.textContent = formatClock(sec);
+            modeEl.textContent = dict.stopwatch;
+            progressEl.style.width = "0%";
+          }
+        }
+
+        if (fState.active) {
+          tick();
+          const id = setInterval(tick, 500);
+          if (timerSlot === "modal") { if (modalTimer) clearInterval(modalTimer); modalTimer = id; }
+          if (timerSlot === "embed") { if (embedTimer) clearInterval(embedTimer); embedTimer = id; }
+        }
+
+        card.querySelector('[data-action="sound"]').addEventListener("click", () => {
+          fState.soundEnabled = !fState.soundEnabled;
+          persist();
+          onRerender();
+        });
+        card.querySelectorAll("[data-min]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            fState.selectedMinutes = Number(btn.dataset.min);
+            persist();
+            onRerender();
+          });
+        });
+        card.querySelectorAll("[data-noise]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            startNoise(btn.dataset.noise);
+            onRerender();
+          });
+        });
+        const startBtn = card.querySelector('[data-action="start"]');
+        if (startBtn) {
+          const nameInput = card.querySelector('[data-role="name"]');
+          const doStart = () => {
+            const now = Date.now();
+            fState.active = {
+              id: `s_${now}`,
+              name: (nameInput?.value.trim() || "Focus session").slice(0, 120),
+              estimatedMinutes: fState.selectedMinutes,
+              startTimeIso: new Date(now).toISOString(),
+              accumulatedMs: 0,
+              lastResumeMs: now,
+              paused: false,
+            };
+            persist();
+            recordHeatmapCheckIn(localDateKey(new Date(now)));
+            onRerender();
+          };
+          startBtn.addEventListener("click", doStart);
+          if (nameInput) nameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doStart(); });
+        }
+        const pauseBtn = card.querySelector('[data-action="pause"]');
+        if (pauseBtn) {
+          pauseBtn.addEventListener("click", () => {
+            const now = Date.now();
+            if (fState.active.paused) {
+              fState.active.paused = false;
+              fState.active.lastResumeMs = now;
+            } else {
+              fState.active.accumulatedMs = (Number(fState.active.accumulatedMs) || 0) + (now - (fState.active.lastResumeMs || now));
+              fState.active.lastResumeMs = null;
+              fState.active.paused = true;
+            }
+            persist();
+            onRerender();
+          });
+        }
+        const finishBtn = card.querySelector('[data-action="finish"]');
+        if (finishBtn) {
+          finishBtn.addEventListener("click", () => {
+            const durationMinutes = Math.max(1, Math.round(elapsedSec() / 60));
+            fState.sessions.unshift({
+              id: fState.active.id,
+              name: fState.active.name,
+              estimatedMinutes: fState.active.estimatedMinutes || null,
+              durationMinutes,
+              startTime: fState.active.startTimeIso,
+              endTime: new Date().toISOString(),
+            });
+            fState.active = null;
+            persist();
+            onRerender();
+          });
+        }
+        const discardBtn = card.querySelector('[data-action="discard"]');
+        if (discardBtn) {
+          discardBtn.addEventListener("click", () => {
+            fState.active = null;
+            persist();
+            onRerender();
+          });
+        }
+        const historyBtn = card.querySelector('[data-action="history"]');
+        if (historyBtn) {
+          historyBtn.addEventListener("click", () => {
+            fState.historyOpen = !fState.historyOpen;
+            persist();
+            onRerender();
+          });
+        }
+        return card;
+      }
+
+      function createHeatmapCard(onRerender, interactive) {
+        const dict = t();
+        const locale = getLocaleCode();
+        const data = readJson(HEATMAP_KEY, {});
+        const checks = (data.checks && typeof data.checks === "object") ? { ...data.checks } : {};
+        const focusData = readJson(FOCUS_KEY, {});
+        if (focusData.active && focusData.active.startTimeIso) {
+          const k = localDateKey(new Date(focusData.active.startTimeIso));
+          if (!checks[k]) checks[k] = 1;
+        }
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const todayKey = localDateKey(today);
+        const dayIndex = (today.getDay() + 6) % 7;
+        const weekStart = new Date(today);
+        weekStart.setDate(today.getDate() - dayIndex);
+        const firstDay = new Date(weekStart);
+        firstDay.setDate(weekStart.getDate() - 11 * 7);
+
+        const weeks = [];
+        let activeDays = 0;
+        for (let w = 0; w < 12; w++) {
+          const days = [];
+          for (let d = 0; d < 7; d++) {
+            const c = new Date(firstDay);
+            c.setDate(firstDay.getDate() + w * 7 + d);
+            if (c.getTime() <= today.getTime() && (Number(checks[localDateKey(c)]) || 0) > 0) activeDays += 1;
+            days.push(c);
+          }
+          weeks.push(days);
+        }
+
+        let streak = 0;
+        const cursor = new Date(today);
+        if ((Number(checks[localDateKey(cursor)]) || 0) <= 0) cursor.setDate(cursor.getDate() - 1);
+        while ((Number(checks[localDateKey(cursor)]) || 0) > 0) {
+          streak += 1;
+          cursor.setDate(cursor.getDate() - 1);
+        }
+
+        const card = document.createElement("div");
+        card.className = "w-card";
+        applyWidgetTokens(card);
+        const todayCount = Number(checks[todayKey]) || 0;
+
+        card.innerHTML = `
+          <div class="w-header">
+            <div class="w-title-group">
+              <span class="dot accent"></span>
+              <span class="w-label">${dict.catalog.heatmap.name}</span>
+            </div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><span class="stat-value">${streak}${dict.daySuffix}</span><span class="stat-label">${dict.streak}</span></div>
+            <div class="stat-box"><span class="stat-value">${activeDays}</span><span class="stat-label">${dict.activeDays}</span></div>
+            <button class="stat-box" type="button" data-action="today" style="text-align:left;cursor:pointer;font-family:inherit;">
+              <span class="stat-value">${todayCount > 0 ? dict.checked : dict.pending}</span>
+              <span class="stat-label">${dict.today}</span>
+            </button>
+          </div>
+          <div class="heatmap-wrap">
+            <div class="month-row" data-role="months"></div>
+            <div class="grid-area">
+              <div class="weekday-col" data-role="weekdays"></div>
+              <div class="weeks-grid" data-role="grid"></div>
+            </div>
+          </div>
+          <div class="legend-row">
+            <span data-role="tooltip" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${dict.syncedHint}</span>
+            <div class="legend-scale">
+              <span>${dict.less}</span>
+              ${[0, 1, 2, 3, 4].map((l) => `<span class="legend-swatch" style="background:var(--w-cell-${l})"></span>`).join("")}
+              <span>${dict.more}</span>
+            </div>
+          </div>
+        `;
+
+        const monthsEl = card.querySelector('[data-role="months"]');
+        monthsEl.appendChild(document.createElement("span"));
+        let lastMonth = -1;
+        weeks.forEach((w) => {
+          const sp = document.createElement("span");
+          sp.className = "month-label";
+          if (w[0].getMonth() !== lastMonth) {
+            sp.textContent = w[0].toLocaleDateString(locale, { month: "short" }).replace(".", "");
+            lastMonth = w[0].getMonth();
+          }
+          monthsEl.appendChild(sp);
+        });
+
+        const wdEl = card.querySelector('[data-role="weekdays"]');
+        dict.weekdaysShort.forEach((lbl) => {
+          const sp = document.createElement("span");
+          sp.className = "weekday-label";
+          sp.textContent = lbl;
+          wdEl.appendChild(sp);
+        });
+
+        const gridEl = card.querySelector('[data-role="grid"]');
+        const tipEl = card.querySelector('[data-role="tooltip"]');
+
+        weeks.forEach((w) => {
+          const col = document.createElement("div");
+          col.className = "week-col";
+          w.forEach((d) => {
+            const key = localDateKey(d);
+            const count = Number(checks[key]) || 0;
+            const lvl = count <= 0 ? 0 : Math.min(4, count);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cell";
+            if (key === todayKey) btn.classList.add("is-today");
+            if (d.getTime() > today.getTime()) btn.classList.add("is-future");
+            btn.style.background = `var(--w-cell-${lvl})`;
+            if (interactive) {
+              const text = `${d.toLocaleDateString(locale, { month: "short", day: "numeric" })} / ${count > 0 ? `${count} ${count === 1 ? dict.sessionSingular : dict.sessionPlural}` : dict.noActivity}`;
+              btn.addEventListener("mouseenter", () => { tipEl.textContent = text; });
+              btn.addEventListener("mouseleave", () => { tipEl.textContent = dict.syncedHint; });
+              btn.addEventListener("click", () => {
+                const next = (count + 1) % 5;
+                if (next === 0) delete checks[key];
+                else checks[key] = next;
+                writeJson(HEATMAP_KEY, { ...data, checks });
+                notifySync();
+                onRerender();
+              });
+            }
+            col.appendChild(btn);
+          });
+          gridEl.appendChild(col);
+        });
+
+        if (interactive) {
+          card.querySelector('[data-action="today"]').addEventListener("click", () => {
+            if (todayCount > 0) delete checks[todayKey];
+            else checks[todayKey] = 1;
+            writeJson(HEATMAP_KEY, { ...data, checks });
+            notifySync();
+            onRerender();
+          });
+        }
+        return card;
+      }
+
+      function createStatsCard() {
+        const dict = t();
+        const focusData = readJson(FOCUS_KEY, {});
+        const sessions = Array.isArray(focusData.sessions) ? focusData.sessions : [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const monOffset = (today.getDay() + 6) % 7;
+        const monday = new Date(today);
+        monday.setDate(today.getDate() - monOffset);
+
+        const daily = [0, 0, 0, 0, 0, 0, 0];
+        sessions.forEach((s) => {
+          const d = new Date(s.endTime || s.startTime);
+          if (Number.isNaN(d.getTime())) return;
+          d.setHours(0, 0, 0, 0);
+          const diff = Math.round((d.getTime() - monday.getTime()) / 86400000);
+          if (diff >= 0 && diff < 7) daily[diff] += Number(s.durationMinutes) || 0;
+        });
+
+        const total = daily.reduce((a, b) => a + b, 0);
+        const maxVal = Math.max(60, ...daily);
+        const avg = Math.round(total / 7);
+        const weekCount = sessions.filter((s) => Date.parse(s.endTime || s.startTime) >= monday.getTime()).length;
+
+        const card = document.createElement("div");
+        card.className = "w-card";
+        applyWidgetTokens(card);
+        card.innerHTML = `
+          <div class="w-header">
+            <div class="w-title-group">
+              <span class="dot accent"></span>
+              <span class="w-label">${dict.weeklyStats}</span>
+            </div>
+            <span class="timer-mode">${formatMinutes(total)}</span>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><span class="stat-value">${formatMinutes(total)}</span><span class="stat-label">${dict.totalWeek}</span></div>
+            <div class="stat-box"><span class="stat-value">${formatMinutes(avg)}</span><span class="stat-label">${dict.dailyAvg}</span></div>
+            <div class="stat-box"><span class="stat-value">${weekCount}</span><span class="stat-label">${dict.sessionPlural}</span></div>
+          </div>
+          <div class="bars-wrap">
+            ${daily.map((m, i) => `
+              <div class="bar-col">
+                <span class="bar-val">${m > 0 ? m : ""}</span>
+                <div class="bar-track"><div class="bar-fill" style="height:${Math.round((m / maxVal) * 100)}%"></div></div>
+                <span class="bar-day">${dict.weekLetters[i]}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return card;
+      }
+
+      function createSemesterCard(onRerender, interactive) {
+        const dict = t();
+        const saved = readJson(SEMESTER_KEY, {});
+        const sState = {
+          label: saved.label || "Semester 2027-1",
+          start: saved.start || "2027-03-01",
+          end: saved.end || "2027-07-05",
+          editing: interactive ? Boolean(saved.editing) : false,
+        };
+        const startMs = Date.parse(`${sState.start}T00:00:00`);
+        const endMs = Date.parse(`${sState.end}T23:59:59`);
+        const nowMs = Date.now();
+        const totalDays = Math.max(1, Math.round((endMs - startMs) / 86400000));
+        const elapsedDays = Math.max(0, Math.min(totalDays, Math.round((nowMs - startMs) / 86400000)));
+        const pct = Math.max(0, Math.min(100, (elapsedDays / totalDays) * 100));
+        const totalWeeks = Math.max(1, Math.ceil(totalDays / 7));
+        const currentWeek = Math.max(1, Math.min(totalWeeks, Math.ceil((elapsedDays + 0.1) / 7)));
+        const daysLeft = Math.max(0, Math.ceil((endMs - nowMs) / 86400000));
+
+        const card = document.createElement("div");
+        card.className = "w-card";
+        applyWidgetTokens(card);
+        card.innerHTML = `
+          <div class="w-header">
+            <div class="w-title-group">
+              <span class="dot accent"></span>
+              <span class="w-label">${sState.label}</span>
+            </div>
+            ${interactive ? `<button class="w-ghost" type="button" data-action="edit">${sState.editing ? dict.save : dict.edit}</button>` : ""}
+          </div>
+          <div class="w-surface">
+            <div class="timer-top">
+              <div class="timer-value" style="font-size:24px;">${pct.toFixed(0)}%</div>
+              <span class="timer-mode">${dict.weekOf} ${currentWeek} ${dict.of} ${totalWeeks}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+            <div class="timer-meta">
+              <span>${sState.start} / ${sState.end}</span>
+              <span>${daysLeft} ${dict.daysLeft}</span>
+            </div>
+          </div>
+          ${sState.editing ? `
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <input class="w-input" type="text" data-role="label" value="${sState.label}" placeholder="${dict.labelField}" />
+              <div class="btn-row">
+                <input class="w-input" type="date" data-role="start" value="${sState.start}" />
+                <input class="w-input" type="date" data-role="end" value="${sState.end}" />
+              </div>
+            </div>
+          ` : ""}
+        `;
+
+        if (interactive) {
+          card.querySelector('[data-action="edit"]').addEventListener("click", () => {
+            if (sState.editing) {
+              sState.label = card.querySelector('[data-role="label"]').value.trim() || sState.label;
+              sState.start = card.querySelector('[data-role="start"]').value || sState.start;
+              sState.end = card.querySelector('[data-role="end"]').value || sState.end;
+              sState.editing = false;
+            } else {
+              sState.editing = true;
+            }
+            writeJson(SEMESTER_KEY, sState);
+            onRerender();
+          });
+        }
+        return card;
+      }
+
+      function buildWidget(id, onRerender, interactive, timerSlot) {
+        if (id === "focus") return createFocusCard(onRerender, interactive, timerSlot);
+        if (id === "heatmap") return createHeatmapCard(onRerender, interactive);
+        if (id === "stats") return createStatsCard();
+        return createSemesterCard(onRerender, interactive);
+      }
+
+      function buildEmbedUrl(widgetId) {
+        const base = (document.getElementById("baseUrlInput").value || state.baseUrl || "https://your-project.vercel.app/").trim();
+        let url;
+        try {
+          url = new URL(base);
+        } catch (_) {
+          return `${base}?embed=${widgetId}`;
+        }
+        url.search = "";
+        url.searchParams.set("embed", widgetId);
+        if (state.accent) url.searchParams.set("accent", state.accent.replace("#", ""));
+        if (state.customBg) url.searchParams.set("bg", state.customBg.replace("#", ""));
+        if (state.theme !== "auto") url.searchParams.set("theme", state.theme);
+        if (state.langPref !== "auto") url.searchParams.set("lang", state.langPref);
+        return url.toString();
+      }
+
+      function renderModalPreview() {
+        if (modalTimer) { clearInterval(modalTimer); modalTimer = null; }
+        const mount = document.getElementById("modalPreviewMount");
+        mount.innerHTML = "";
+        mount.appendChild(buildWidget(state.modalWidget, renderModalPreview, true, "modal"));
+        document.getElementById("embedUrlOutput").value = buildEmbedUrl(state.modalWidget);
+      }
+
+      function openCustomizer(widgetId) {
+        state.modalWidget = widgetId;
+        savePrefs();
+        const dict = t();
+        document.getElementById("modalTitle").textContent = dict.catalog[widgetId].name;
+        document.getElementById("customizerModal").classList.remove("hidden");
+        renderModalControls();
+        renderModalPreview();
+      }
+
+      function closeCustomizer() {
+        if (modalTimer) { clearInterval(modalTimer); modalTimer = null; }
+        document.getElementById("customizerModal").classList.add("hidden");
+        renderCatalog();
+        renderHeroPreview();
+      }
+
+      function renderModalControls() {
+        const dict = t();
+        document.getElementById("modalKicker").textContent = dict.modalKicker;
+        document.getElementById("lblAccent").textContent = dict.lblAccent;
+        document.getElementById("lblBg").textContent = dict.lblBg;
+        document.getElementById("lblTheme").textContent = dict.lblTheme;
+        document.getElementById("lblLang").textContent = dict.lblLang;
+        document.getElementById("lblBaseUrl").textContent = dict.lblBaseUrl;
+        document.getElementById("lblEmbedUrl").textContent = dict.lblEmbedUrl;
+        document.getElementById("copyUrlBtn").textContent = dict.copy;
+        document.getElementById("lblModalHint").textContent = dict.modalHint;
+        document.getElementById("resetStyleBtn").textContent = dict.resetStyle;
+
+        document.querySelectorAll("[data-accent]").forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.accent.toLowerCase() === (state.accent || "").toLowerCase());
+        });
+        document.querySelectorAll("[data-bg]").forEach((btn) => {
+          btn.classList.toggle("selected", btn.dataset.bg.toLowerCase() === (state.customBg || "").toLowerCase());
+        });
+        document.getElementById("accentPicker").value = state.accent || (isDarkMode() ? "#f2efe4" : "#27261f");
+        document.getElementById("bgPicker").value = state.customBg || (isDarkMode() ? "#25231f" : "#fffdf8");
+        document.getElementById("modalThemeSelect").value = state.theme;
+        document.getElementById("modalLangSelect").value = state.langPref;
+        document.getElementById("baseUrlInput").value = state.baseUrl;
+      }
+
+      function renderHeroPreview() {
+        const mount = document.getElementById("heroLivePreview");
+        mount.innerHTML = "";
+        mount.appendChild(buildWidget("focus", renderHeroPreview, false, "none"));
+        mount.appendChild(buildWidget("heatmap", renderHeroPreview, false, "none"));
+      }
+
+      function renderCatalog() {
+        const dict = t();
+        const filterRow = document.getElementById("filterRow");
+        filterRow.innerHTML = "";
+        ["all", "focus", "tracking", "time"].forEach((key) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `chip ${state.activeFilter === key ? "active" : ""}`;
+          btn.textContent = dict.filters[key];
+          btn.addEventListener("click", () => {
+            state.activeFilter = key;
+            renderCatalog();
+          });
+          filterRow.appendChild(btn);
+        });
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const visible = WIDGET_IDS.filter((id) => {
+          const item = dict.catalog[id];
+          if (state.activeFilter !== "all" && item.cat !== state.activeFilter) return false;
+          if (!q) return true;
+          return `${item.name} ${item.desc} ${item.catLabel}`.toLowerCase().includes(q);
+        });
+
+        document.getElementById("countLine").textContent = `${visible.length} ${visible.length === 1 ? dict.countSingular : dict.countPlural}`;
+
+        const grid = document.getElementById("catalogGrid");
+        grid.innerHTML = "";
+        visible.forEach((id) => {
+          const item = dict.catalog[id];
+          const article = document.createElement("article");
+          article.className = "product-card";
+
+          const visual = document.createElement("div");
+          visual.className = "product-visual";
+          visual.innerHTML = `<span class="badge">${item.badge}</span>`;
+          const mini = document.createElement("div");
+          mini.className = "mini-preview";
+          mini.appendChild(buildWidget(id, () => {}, false, "none"));
+          visual.appendChild(mini);
+          visual.addEventListener("click", () => openCustomizer(id));
+
+          const info = document.createElement("div");
+          info.className = "card-info";
+          info.innerHTML = `
+            <span class="card-kicker">${item.catLabel}</span>
+            <h3 class="card-title">${item.name}</h3>
+            <p class="card-desc">${item.desc}</p>
+            <div class="card-bottom">
+              <span class="card-meta">${dict.openAction}</span>
+              <button class="circle-btn" type="button" aria-label="${dict.openAction} ${item.name}">↗</button>
+            </div>
+          `;
+          info.querySelector(".circle-btn").addEventListener("click", () => openCustomizer(id));
+
+          article.appendChild(visual);
+          article.appendChild(info);
+          grid.appendChild(article);
+        });
+      }
+
+      function renderHubCopy() {
+        const dict = t();
+        document.documentElement.lang = getLocaleCode();
+        applyPageTheme();
+
+        document.getElementById("navAll").textContent = dict.navAll;
+        document.getElementById("navFocus").textContent = dict.navFocus;
+        document.getElementById("navTracking").textContent = dict.navTracking;
+        document.getElementById("navTime").textContent = dict.navTime;
+        document.getElementById("topCta").textContent = dict.topCta;
+        document.getElementById("heroKicker").textContent = dict.heroKicker;
+        document.getElementById("heroHeading").innerHTML = dict.heroHeading;
+        document.getElementById("heroCopy").textContent = dict.heroCopy;
+        document.getElementById("heroPrimaryCta").textContent = dict.heroPrimaryCta;
+        document.getElementById("heroCustomizeCta").textContent = dict.heroCustomizeCta;
+        document.getElementById("catalogKicker").textContent = dict.catalogKicker;
+        document.getElementById("catalogHeading").innerHTML = dict.catalogHeading;
+        document.getElementById("catalogInvite").textContent = dict.catalogInvite;
+        document.getElementById("searchInput").placeholder = dict.searchPlaceholder;
+        document.getElementById("hubLangSelect").value = state.langPref;
+        document.getElementById("footerNote").textContent = dict.footerNote;
+
+        renderHeroPreview();
+        renderCatalog();
+      }
+
+      function renderStandaloneEmbed() {
+        if (embedTimer) { clearInterval(embedTimer); embedTimer = null; }
+        applyPageTheme();
+        const mount = document.getElementById("embedMount");
+        mount.innerHTML = "";
+        mount.appendChild(buildWidget(embedParam, renderStandaloneEmbed, true, "embed"));
+      }
+
+      function init() {
+        if (isEmbedMode) {
+          document.body.classList.remove("mode-hub");
+          document.body.classList.add("mode-embed");
+          renderStandaloneEmbed();
+          window.addEventListener("storage", renderStandaloneEmbed);
+          if (syncChannel) syncChannel.addEventListener("message", renderStandaloneEmbed);
+          return;
+        }
+
+        document.getElementById("pageThemeBtn").addEventListener("click", () => {
+          state.theme = isDarkMode() ? "light" : "dark";
+          state.customBg = "";
+          savePrefs();
+          renderHubCopy();
+        });
+
+        document.getElementById("heroCustomizeCta").addEventListener("click", () => openCustomizer("focus"));
+        document.getElementById("closeModalBtn").addEventListener("click", closeCustomizer);
+        document.getElementById("customizerModal").addEventListener("click", (e) => {
+          if (e.target.id === "customizerModal") closeCustomizer();
+        });
+
+        document.querySelectorAll("[data-quick-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.activeFilter = btn.dataset.quickCat;
+            renderCatalog();
+            document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+          });
+        });
+
+        document.getElementById("searchInput").addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          renderCatalog();
+        });
+
+        document.getElementById("hubLangSelect").addEventListener("change", (e) => {
+          state.langPref = e.target.value;
+          savePrefs();
+          renderHubCopy();
+        });
+
+        document.querySelectorAll("[data-accent]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.accent = btn.dataset.accent;
+            savePrefs();
+            renderModalControls();
+            renderModalPreview();
+          });
+        });
+
+        document.getElementById("accentPicker").addEventListener("input", (e) => {
+          state.accent = e.target.value;
+          savePrefs();
+          renderModalPreview();
+        });
+
+        document.querySelectorAll("[data-bg]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.customBg = btn.dataset.bg;
+            savePrefs();
+            renderModalControls();
+            renderModalPreview();
+          });
+        });
+
+        document.getElementById("bgPicker").addEventListener("input", (e) => {
+          state.customBg = e.target.value;
+          savePrefs();
+          renderModalPreview();
+        });
+
+        document.getElementById("modalThemeSelect").addEventListener("change", (e) => {
+          state.theme = e.target.value;
+          state.customBg = "";
+          savePrefs();
+          applyPageTheme();
+          renderModalControls();
+          renderModalPreview();
+        });
+
+        document.getElementById("modalLangSelect").addEventListener("change", (e) => {
+          state.langPref = e.target.value;
+          savePrefs();
+          renderHubCopy();
+          renderModalControls();
+          renderModalPreview();
+        });
+
+        document.getElementById("baseUrlInput").addEventListener("input", (e) => {
+          state.baseUrl = e.target.value;
+          savePrefs();
+          document.getElementById("embedUrlOutput").value = buildEmbedUrl(state.modalWidget);
+        });
+
+        document.getElementById("resetStyleBtn").addEventListener("click", () => {
+          state.accent = "";
+          state.customBg = "";
+          state.theme = "dark";
+          state.langPref = "auto";
+          savePrefs();
+          renderHubCopy();
+          renderModalControls();
+          renderModalPreview();
+        });
+
+        document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+          const out = document.getElementById("embedUrlOutput");
+          const btn = document.getElementById("copyUrlBtn");
+          try {
+            await navigator.clipboard.writeText(out.value);
+          } catch (_) {
+            out.select();
+            document.execCommand("copy");
+          }
+          btn.textContent = t().copied;
+          setTimeout(() => { btn.textContent = t().copy; }, 1400);
+        });
+
+        window.addEventListener("storage", () => {
+          renderHeroPreview();
+          renderCatalog();
+        });
+        if (syncChannel) {
+          syncChannel.addEventListener("message", () => {
+            renderHeroPreview();
+            renderCatalog();
+          });
+        }
+
+        renderHubCopy();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
